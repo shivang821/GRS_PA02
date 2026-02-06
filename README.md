@@ -22,7 +22,7 @@ The project measures throughput, latency, CPU cycles, cache misses, and context 
 - `MT25044_PartA_A3_Server.c` / `MT25044_PartA_A3_Client.c` - Zero-Copy implementation
 - `MT25044_PartA_Common.h` - Shared definitions and utilities
 
-### Part B: Profiling and Measurement
+### Part B: Profiling and Measurement(Generated after running MT25044_PartC_Experiment.sh)
 
 **Output Files (TXT - Formatted Measurements):**
 - `MT25044_PartB_TwoCopy_Measurements.txt`
