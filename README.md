@@ -25,9 +25,20 @@ The project measures throughput, latency, CPU cycles, cache misses, and context 
 ### Part B: Profiling and Measurement
 
 **Output Files (TXT - Formatted Measurements):**
-- `MT25044_PartB_TwoCopy_Measurements.txt`
-- `MT25044_PartB_OneCopy_Measurements.txt`
-- `MT25044_PartB_ZeroCopy_Measurements.txt`
+
+These files are **automatically generated** when you run `MT25044_PartC_Experiment.sh`:
+
+- `MT25044_PartB_TwoCopy_Measurements.txt` - Contains 16 formatted tables (one per experiment)
+- `MT25044_PartB_OneCopy_Measurements.txt` - Contains 16 formatted tables (one per experiment)
+- `MT25044_PartB_ZeroCopy_Measurements.txt` - Contains 16 formatted tables (one per experiment)
+
+Each table includes all required metrics:
+- Throughput (Gbps)
+- Latency (µs)
+- CPU Cycles
+- L1 Cache Misses
+- LLC Cache Misses
+- Context Switches
 
 ### Part C: Automated Experiment Script
 
