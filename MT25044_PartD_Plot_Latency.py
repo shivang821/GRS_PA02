@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-# MT25044 - Part D: Latency vs Thread Count Plot
-# This script plots average latency (µs) against thread count for all three implementations
+# MT25044 - Part D: Latency vs Message Size Plot (All Thread Counts)
+# This script plots latency (us) against message size for all three implementations
+# with 4 subplots for thread counts 1, 2, 4, and 8
 
+import matplotlib
+matplotlib.use('Agg')  # Use non-interactive backend
 import matplotlib.pyplot as plt
 import numpy as np
-
 import csv
 import os
 
-def get_data_from_csv(filename, target_msg_size=16384):
-    threads = []
+def get_data_from_csv(filename, target_threads):
+    sizes = []
     latencies = []
     
     if not os.path.exists(filename):
@@ -22,83 +24,86 @@ def get_data_from_csv(filename, target_msg_size=16384):
             data_points = []
             for row in reader:
                 try:
-                    msg_size = int(row['MessageSize'])
-                    if msg_size == target_msg_size:
-                        t_count = int(row['ThreadCount'])
-                        latency = float(row['Latency_us'])
-                        data_points.append((t_count, latency))
+                    t_count = int(row['ThreadCount'])
+                    if t_count == target_threads:
+                        size = int(row['MessageSize'])
+                        lat = float(row['Latency_us'])
+                        data_points.append((size, lat))
                 except (ValueError, KeyError):
                     continue
             
+            # Sort by message size
             data_points.sort(key=lambda x: x[0])
             
+            # Unzip into lists
             if data_points:
-                threads = [x[0] for x in data_points]
+                sizes = [x[0] for x in data_points]
                 latencies = [x[1] for x in data_points]
                 
     except Exception as e:
         print(f"Error reading {filename}: {e}")
         
-    return threads, latencies
+    return sizes, latencies
 
-# Using MessageSize=16KB as default for comparison
-target_msg_size = 16384
-
-# Files
-# CSV files from Part C (Automated Experiment Script)
+# CSV files from Part C
 file_a1 = "MT25044_PartC_Results_TwoCopy.csv"
 file_a2 = "MT25044_PartC_Results_OneCopy.csv"
 file_a3 = "MT25044_PartC_Results_ZeroCopy.csv"
 
-# Get data
-threads_a1, latency_twocopy = get_data_from_csv(file_a1, target_msg_size)
-threads_a2, latency_onecopy = get_data_from_csv(file_a2, target_msg_size)
-threads_a3, latency_zerocopy = get_data_from_csv(file_a3, target_msg_size)
+# Thread counts to plot
+thread_counts = [1, 2, 4, 8]
 
-# Use found threads range or fallback
-if threads_a1:
-    thread_counts = threads_a1
-elif threads_a2:
-    thread_counts = threads_a2
-elif threads_a3:
-    thread_counts = threads_a3
-else:
-    thread_counts = []
+# Create figure with 2x2 subplots
+fig, axes = plt.subplots(2, 2, figsize=(14, 10))
+fig.suptitle('Network I/O Latency vs Message Size (All Thread Counts)\nMT25044 - GRS PA02', 
+             fontsize=16, fontweight='bold', y=0.995)
 
+# Flatten axes for easier iteration
+axes = axes.flatten()
 
-# Create figure and axis
-plt.figure(figsize=(10, 6))
-
-# Plot data
-plt.plot(thread_counts, latency_twocopy, marker='o', linewidth=2, 
-         markersize=8, label='Two-Copy (send/recv)', color='#e74c3c')
-plt.plot(thread_counts, latency_onecopy, marker='s', linewidth=2, 
-         markersize=8, label='One-Copy (sendmsg/iovec)', color='#3498db')
-plt.plot(thread_counts, latency_zerocopy, marker='^', linewidth=2, 
-         markersize=8, label='Zero-Copy (MSG_ZEROCOPY)', color='#2ecc71')
-
-# Customize plot
-plt.xlabel('Number of Threads', fontsize=12, fontweight='bold')
-plt.ylabel('Average Latency (µs)', fontsize=12, fontweight='bold')
-plt.title('Network I/O Latency vs Thread Count\nMT25044 - GRS PA02', 
-          fontsize=14, fontweight='bold', pad=20)
-plt.legend(loc='upper left', fontsize=10, framealpha=0.9)
-plt.grid(True, alpha=0.3, linestyle='--')
-
-# Set x-axis ticks to show only actual thread counts
-plt.xticks(thread_counts)
-
-# Add system configuration annotation
-config_text = 'System: Linux x86_64\nMessage Size: 16 KB\nDuration: 5s per test'
-plt.text(0.98, 0.02, config_text, transform=plt.gca().transAxes,
-         fontsize=9, verticalalignment='bottom', horizontalalignment='right',
-         bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.5))
+for idx, thread_count in enumerate(thread_counts):
+    ax = axes[idx]
+    
+    # Get data for this thread count
+    sizes_a1, latency_twocopy = get_data_from_csv(file_a1, thread_count)
+    sizes_a2, latency_onecopy = get_data_from_csv(file_a2, thread_count)
+    sizes_a3, latency_zerocopy = get_data_from_csv(file_a3, thread_count)
+    
+    # Convert sizes to KB
+    if sizes_a1:
+        message_sizes_kb = [s/1024 for s in sizes_a1]
+    elif sizes_a2:
+        message_sizes_kb = [s/1024 for s in sizes_a2]
+    elif sizes_a3:
+        message_sizes_kb = [s/1024 for s in sizes_a3]
+    else:
+        message_sizes_kb = []
+    
+    # Plot data
+    if message_sizes_kb and latency_twocopy:
+        ax.plot(message_sizes_kb, latency_twocopy, marker='o', linewidth=2, 
+                markersize=6, label='Two-Copy (send/recv)', color='#e74c3c')
+    if message_sizes_kb and latency_onecopy:
+        ax.plot(message_sizes_kb, latency_onecopy, marker='s', linewidth=2, 
+                markersize=6, label='One-Copy (sendmsg/iovec)', color='#3498db')
+    if message_sizes_kb and latency_zerocopy:
+        ax.plot(message_sizes_kb, latency_zerocopy, marker='^', linewidth=2, 
+                markersize=6, label='Zero-Copy (MSG_ZEROCOPY)', color='#2ecc71')
+    
+    # Customize subplot
+    ax.set_xlabel('Message Size (KB)', fontsize=10, fontweight='bold')
+    ax.set_ylabel('Latency (μs)', fontsize=10, fontweight='bold')
+    ax.set_title(f'Thread Count: {thread_count}', fontsize=12, fontweight='bold', pad=10)
+    ax.legend(loc='best', fontsize=8, framealpha=0.9)
+    ax.grid(True, alpha=0.3, linestyle='--')
+    ax.set_xscale('log', base=2)
 
 # Tight layout
 plt.tight_layout()
 
 # Save plot
-plt.savefig('MT25044_PartD_Latency_Plot.png', dpi=300, bbox_inches='tight')
-print("Plot saved as: MT25044_PartD_Latency_Plot.png")
+output_file = 'MT25044_PartD_Latency_Plot.png'
+plt.savefig(output_file, dpi=300, bbox_inches='tight')
+print(f"Plot saved as: {output_file}")
 
 # plt.show()

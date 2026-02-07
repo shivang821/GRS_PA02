@@ -53,10 +53,10 @@ Each table includes all required metrics:
 ### Part D: Plotting and Visualization
 
 **Python Scripts:**
-- `MT25044_PartD_Plot_Throughput.py` - Throughput vs Message Size
-- `MT25044_PartD_Plot_Latency.py` - Latency vs Thread Count
-- `MT25044_PartD_Plot_CPUCycles.py` - CPU Cycles per Byte
-- `MT25044_PartD_Plot_CacheMisses.py` - Cache Misses vs Message Size
+- `MT25044_PartD_Plot_Throughput.py` - Throughput vs Message Size (4 subplots for thread counts 1, 2, 4, 8)
+- `MT25044_PartD_Plot_Latency.py` - Latency vs Message Size (4 subplots for thread counts 1, 2, 4, 8)
+- `MT25044_PartD_Plot_CPUCycles.py` - CPU Cycles vs Message Size (4 subplots for thread counts 1, 2, 4, 8)
+- `MT25044_PartD_Plot_CacheMisses.py` - L1 & LLC Cache Misses vs Message Size (4 rows × 2 columns for thread counts 1, 2, 4, 8)
 
 **Output Files (PNG - Plots):**
 - `MT25044_PartD_Throughput_Plot.png`
